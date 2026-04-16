@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>復發風險評估 · 早期乳癌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --navy:#0c2340;--navy2:#1a3a5c;
+  --green:#16a34a;--green-bg:#f0fdf4;
+  --border:#e2e8f0;--bg:#f1f5f9;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans TC',-apple-system,sans-serif;background:var(--bg);color:#1e293b;-webkit-font-smoothing:antialiased;}
+
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 60%,#1e4d8c 100%);padding:22px 20px 26px;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;right:-20px;bottom:-30px;width:150px;height:150px;background:radial-gradient(circle,rgba(59,130,246,0.18) 0%,transparent 70%);pointer-events:none;}
+.hero-label{display:inline-block;background:rgba(255,255,255,0.13);color:rgba(255,255,255,0.9);font-size:0.7rem;font-weight:700;padding:3px 11px;border-radius:99px;border:1px solid rgba(255,255,255,0.2);margin-bottom:10px;}
+.hero-title{color:white;font-size:1.35rem;font-weight:900;line-height:1.25;margin-bottom:4px;}
+.hero-sub{color:rgba(255,255,255,0.6);font-size:0.76rem;line-height:1.6;}
+
+.content{padding:14px 16px 48px;max-width:480px;margin:0 auto;}
+.card{background:white;border-radius:14px;border:1px solid var(--border);box-shadow:0 1px 6px rgba(0,0,0,0.04);margin-bottom:12px;overflow:hidden;}
+.card-hdr{padding:12px 16px 10px;border-bottom:1px solid #f1f5f9;}
+.card-title{font-size:0.88rem;font-weight:900;color:#0f172a;}
+.card-sub{font-size:0.72rem;color:#94a3b8;margin-top:1px;}
+.card-body{padding:12px 16px;}
+
+/* Factor grid */
+.factor-note{font-size:0.76rem;color:#64748b;line-height:1.6;margin-bottom:12px;padding:8px 10px;background:#f8fafc;border-radius:8px;border-left:3px solid #cbd5e1;}
+.factor-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.fi{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;background:#f8fafc;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;transition:all 0.15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;}
+.fi.on-mod{background:#fff7ed;border-color:#f97316;}
+.fi.on-high{background:#fef2f2;border-color:#dc2626;}
+.fi.fixed{cursor:default;opacity:0.65;}
+.fcb{width:18px;height:18px;border-radius:4px;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all 0.15s;}
+.fi.on-mod .fcb{background:#f97316;border-color:#f97316;color:white;}
+.fi.on-high .fcb{background:#dc2626;border-color:#dc2626;color:white;}
+.fl{font-size:0.78rem;font-weight:600;color:#334155;line-height:1.35;}
+.fs{font-size:0.67rem;color:#94a3b8;margin-top:2px;}
+.fi.on-mod .fl,.fi.on-mod .fs{color:#92400e;}
+.fi.on-high .fl,.fi.on-high .fs{color:#991b1b;}
+.fw{font-size:0.62rem;font-weight:700;margin-top:3px;display:inline-block;padding:1px 5px;border-radius:3px;}
+.fw-base{background:#e2e8f0;color:#475569;}
+.fw-mod{background:#fef3c7;color:#92400e;}
+.fw-high{background:#fee2e2;color:#991b1b;}
+.fref{font-size:0.58rem;color:#94a3b8;vertical-align:super;margin-left:2px;font-weight:400;}
+
+/* Meter */
+.meter-wrap{margin-bottom:14px;}
+.meter-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+.meter-lbl{font-size:0.76rem;font-weight:700;color:#475569;}
+.meter-num{font-size:1.6rem;font-weight:900;transition:color 0.3s;}
+.meter-unit{font-size:0.72rem;color:#94a3b8;margin-left:1px;}
+.track{height:14px;background:#e2e8f0;border-radius:99px;overflow:hidden;}
+.fill{height:100%;border-radius:99px;transition:width 0.5s ease,background 0.3s;}
+.ticks{display:flex;justify-content:space-between;margin-top:3px;padding:0 1px;}
+.tick{font-size:0.59rem;color:#cbd5e1;}
+
+.rl-low .fill{background:#22c55e;} .rl-low .meter-num{color:#16a34a;}
+.rl-mod .fill{background:#f59e0b;} .rl-mod .meter-num{color:#d97706;}
+.rl-high .fill{background:#f97316;} .rl-high .meter-num{color:#ea580c;}
+.rl-vhigh .fill{background:#dc2626;} .rl-vhigh .meter-num{color:#dc2626;}
+
+.risk-badge{display:inline-block;font-size:0.72rem;font-weight:800;padding:3px 11px;border-radius:99px;margin-bottom:10px;}
+.rb-low{background:#dcfce7;color:#166534;}
+.rb-mod{background:#fef9c3;color:#854d0e;}
+.rb-high{background:#ffedd5;color:#9a3412;}
+.rb-vhigh{background:#fee2e2;color:#991b1b;}
+
+/* Icon array */
+.ia-label{font-size:0.75rem;font-weight:700;color:#475569;margin:12px 0 7px;}
+.ia-legend{display:flex;gap:12px;margin-bottom:7px;font-size:0.68rem;color:#64748b;flex-wrap:wrap;}
+.ld{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:3px;vertical-align:middle;}
+.ia-grid{display:flex;flex-wrap:wrap;gap:2px;line-height:1;}
+.pi{font-size:0.9rem;}
+.ia-note{font-size:0.66rem;color:#94a3b8;margin-top:5px;text-align:center;}
+
+/* Before/after */
+.ba-title{font-size:0.76rem;font-weight:700;color:#475569;margin:14px 0 8px;}
+.ba-row{display:flex;border-radius:12px;overflow:hidden;border:1.5px solid var(--border);}
+.ba-col{flex:1;padding:12px 10px;text-align:center;}
+.ba-no{background:#f8fafc;border-right:1.5px solid var(--border);}
+.ba-yes{background:linear-gradient(135deg,#f0fdf4,#dcfce7);}
+.ba-clabel{font-size:0.67rem;color:#94a3b8;margin-bottom:4px;}
+.ba-cnum{font-size:1.55rem;font-weight:900;line-height:1;margin-bottom:2px;}
+.ba-no .ba-cnum{color:#475569;} .ba-yes .ba-cnum{color:#166534;}
+.ba-csub{font-size:0.66rem;color:#94a3b8;}
+.ba-arrow{display:flex;align-items:center;padding:0 6px;background:#f0fdf4;color:#86efac;font-size:1.1rem;}
+.ba-gain{text-align:center;margin-top:8px;font-size:0.74rem;color:#475569;line-height:1.5;}
+.ba-source{font-size:0.62rem;color:#94a3b8;text-align:center;margin-top:4px;}
+
+/* Drug OS box */
+.os-box{background:var(--navy);border-radius:12px;padding:13px 15px;color:white;margin-top:12px;}
+.os-box-title{font-size:0.8rem;font-weight:800;margin-bottom:4px;}
+.os-box-body{font-size:0.76rem;color:rgba(255,255,255,0.72);line-height:1.65;}
+
+/* References panel */
+.ref-panel{background:#f8fafc;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-top:4px;}
+.ref-toggle{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;font-size:0.78rem;font-weight:700;color:#475569;background:none;border:none;width:100%;font-family:inherit;text-align:left;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.ref-toggle .ch{font-size:0.7rem;color:#94a3b8;transition:transform 0.2s;flex-shrink:0;}
+.ref-toggle.open .ch{transform:rotate(180deg);}
+.ref-body{display:none;padding:0 14px 14px;}
+.ref-body.open{display:block;}
+.ref-section-title{font-size:0.68rem;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:0.04em;margin:10px 0 6px;padding-bottom:4px;border-bottom:1px solid #e2e8f0;}
+.ref-item{font-size:0.71rem;color:#64748b;line-height:1.65;margin-bottom:6px;display:flex;gap:6px;}
+.ref-num{font-weight:800;color:#0c2340;flex-shrink:0;min-width:16px;}
+.ref-est{background:#fef9c3;border-radius:3px;padding:1px 4px;font-size:0.65rem;font-weight:700;color:#854d0e;margin-left:3px;white-space:nowrap;}
+.ref-anchor-note{font-size:0.71rem;color:#64748b;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 10px;margin-bottom:8px;line-height:1.6;}
+
+/* Disclaimer */
+.disclaimer{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:0.7rem;color:#94a3b8;line-height:1.6;margin-top:4px;}
+
+/* QR */
+.qr-card{background:white;border-radius:14px;border:1px solid var(--border);padding:14px 16px;display:flex;gap:14px;align-items:center;margin-bottom:12px;margin-top:12px;}
+.qr-title{font-size:0.85rem;font-weight:800;color:#0f172a;margin-bottom:3px;}
+.qr-sub{font-size:0.73rem;color:#64748b;line-height:1.6;}
+
+.footer{text-align:center;padding:12px 16px;font-size:0.67rem;color:#94a3b8;line-height:1.7;border-top:1px solid var(--border);background:white;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">早期乳癌 · 治療決策輔助</div>
+  <div class="hero-title">您的復發風險評估</div>
+  <div class="hero-sub">醫師依據病理報告勾選後，下方圖表即時更新。</div>
+</div>
+
+<div class="content">
+
+  <!-- STEP 1 -->
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-title">步驟 1 · 您的病理特徵</div>
+      <div class="card-sub">在 ALN 1–3 + Ki-67 ≥ 20% 基礎上，勾選其他高風險特徵（可複選）</div>
+    </div>
+    <div class="card-body">
+      <div class="factor-note">在 ALN 1–3 + Ki-67 ≥ 20% 的基礎上，以下特徵可進一步提高復發風險。橘 = 中度加成；紅 = 較高加成。右上角為文獻引用編號。</div>
+      <div class="factor-grid" id="fg"></div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-title">步驟 2 · 復發風險估算</div>
+      <div class="card-sub">依 MonarchE 及文獻數據估算，為定性參考非精確預測</div>
+    </div>
+    <div class="card-body">
+
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 11px;font-size:0.71rem;color:#92400e;margin-bottom:10px;line-height:1.55;">
+        ⚠️ <strong>以下為估算示意</strong>：各因素來自不同研究，相關性使得精確疊加不可行。數字反映風險「方向與量級」，非個人精確預測。
+      </div>
+      <div id="rbadge" class="risk-badge rb-mod">中度復發風險</div>
+
+      <div class="meter-wrap" id="mwrap">
+        <div class="meter-row">
+          <div class="meter-lbl">5 年復發風險估算（僅內分泌治療）</div>
+          <div><span class="meter-num" id="pno">--</span><span class="meter-unit">%</span></div>
+        </div>
+        <div class="track"><div class="fill" id="fillno" style="width:0%"></div></div>
+        <div class="ticks">
+          <span class="tick">0%</span><span class="tick">10%</span><span class="tick">20%</span><span class="tick">30%</span><span class="tick">40%+</span>
+        </div>
+      </div>
+      <div style="font-size:0.64rem;color:#94a3b8;margin-top:-8px;margin-bottom:10px;">
+        基礎風險（ALN 1–3 + Ki-67 ≥ 20%，腫瘤 &lt;5cm 且 &lt;Grade 3，僅內分泌治療）：5 年約 17%&thinsp;<sup>[1,7]</sup>
+      </div>
+
+      <!-- person grid: two-row comparison -->
+      <div class="ia-label" id="ia-title">每 100 位相同條件的患者，復發情況比較</div>
+      <div style="display:flex;gap:8px;margin-bottom:6px;">
+        <div style="flex:1;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;">
+          <div style="font-size:0.68rem;font-weight:700;color:#64748b;margin-bottom:5px;">❌ 僅內分泌治療</div>
+          <div id="ia-no" style="display:flex;flex-wrap:wrap;gap:2px;line-height:1;margin-bottom:5px;"></div>
+          <div style="font-size:0.63rem;color:#94a3b8;"><span id="ia-no-label"></span></div>
+        </div>
+        <div style="flex:1;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #86efac;border-radius:10px;padding:8px 10px;">
+          <div style="font-size:0.68rem;font-weight:700;color:#166534;margin-bottom:5px;">✅ 加上捷癌寧</div>
+          <div id="ia-yes" style="display:flex;flex-wrap:wrap;gap:2px;line-height:1;margin-bottom:5px;"></div>
+          <div style="font-size:0.63rem;color:#94a3b8;"><span id="ia-yes-label"></span></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:0.68rem;color:#64748b;margin-bottom:4px;flex-wrap:wrap;">
+        <span>🟢 未復發</span>
+        <span>🔴 發生復發</span>
+        <span style="background:#dcfce7;border:1px solid #86efac;border-radius:4px;padding:1px 6px;font-weight:700;color:#166534;">💊 加藥後多保住的人</span>
+      </div>
+      <div class="ia-note">（示意圖，每格代表 1 位，數字為估算，非精確個人預測）</div>
+
+      <!-- before/after -->
+      <div class="ba-title">加上捷癌寧後的差異（5 年追蹤）<sup style="font-size:0.6rem;color:#94a3b8;">[3]</sup></div>
+      <div class="ba-row">
+        <div class="ba-col ba-no">
+          <div class="ba-clabel">僅內分泌治療</div>
+          <div class="ba-cnum" id="sno">76</div>
+          <div class="ba-csub">100 人中無疾病進展</div>
+        </div>
+        <div class="ba-arrow">→</div>
+        <div class="ba-col ba-yes">
+          <div class="ba-clabel">加上捷癌寧</div>
+          <div class="ba-cnum" id="syes">84</div>
+          <div class="ba-csub">100 人中無疾病進展</div>
+        </div>
+      </div>
+      <div class="ba-gain" id="bgain">每 100 位患者中，多了約 <strong style="color:#166534;">8 位</strong>在 5 年後仍保持無疾病進展</div>
+      <div class="ba-source">N1 亞組（1–3顆陽性淋巴結）：6yr IDFS 83.9% vs 79.6%，絕對獲益 4.3%，HR 0.765（0.628–0.932）<sup>[3a]</sup><br>ITT 整體：5yr iDFS 83.1% vs 76.5%（Δ6.6%），7yr IDFS 77.4% vs 70.9%（Δ6.5%）<sup>[3b]</sup></div>
+
+      <div class="os-box">
+        <div class="os-box-title">✅ 整體存活（OS）已達統計顯著獲益<sup style="font-size:0.65rem;opacity:0.7;">[4]</sup></div>
+        <div class="os-box-body">MonarchE 7 年追蹤（5,637 位患者）：OS HR 0.842（95% CI 0.722–0.981），P=0.0273；7 年 OS 86.8% vs 85.0%（絕對差 1.8%）。治療組發生遠端轉移比例更低（6.4% vs 9.4%）。即使控制組後續使用更多 CDK4/6i（47.3% vs 30.0%），OS 獲益仍達顯著。<strong>唯一在早期乳癌達到 OS 統計顯著的 CDK4/6 抑制劑</strong>，停藥後保護效果持續。
+          <div style="background:rgba(255,255,255,0.1);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:0.71rem;color:rgba(255,255,255,0.6);line-height:1.6;">⚠️ 注意：Cohort 2（N1+Ki-67≥20%）OS 資料尚未成熟（31 事件，HR 0.966，95% CI 0.468–1.992），IDFS/DRFS 顯示有利趨勢但未達顯著。上方 OS 為整體 ITT 族群（Cohort 1+2）數據。</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- REFERENCES PANEL -->
+  <div class="ref-panel">
+    <button class="ref-toggle" id="ref-toggle-btn" onclick="toggleRef()">
+      <span>📚 數字來源說明與文獻引用</span>
+      <span class="ch" id="ref-ch">▼</span>
+    </button>
+    <div class="ref-body" id="ref-body">
+
+      <div class="ref-anchor-note">
+        ⚠️ 本工具的數字分為兩類：<strong>直接來自臨床試驗</strong>（標示 [1]–[6]）與<strong>依文獻估算</strong>（標示「估算」）。估算值反映文獻中各因素的相對風險加成方向與量級，不代表精確計算，不同研究間數值可能存在差異。
+      </div>
+
+      <div class="ref-section-title">A · 錨定基準數字（直接引用 MonarchE）</div>
+
+      <div class="ref-item"><span class="ref-num">[1]</span><span>N1（ALN 1–3 顆）患者合併高風險特徵，ET 組 6 年 IDFS 事件率 <strong>20.4%</strong>。<br><em>Johnston SRD, et al. Ann Oncol. 2026;37(2):155-165. (monarchE 7yr)</em></span></div>
+
+      <div class="ref-item"><span class="ref-num">[2]</span><span>真實世界研究：N1 合併 monarchE 高風險特徵患者，<strong>5 年 IDFS 事件率 24%</strong>；不符合 monarchE 標準的 N1 患者僅 10%。<br><em>Wong A, et al. Real-world Risk of Recurrence by Nodal Status. NCODA 2025.</em></span></div>
+
+      <div class="ref-item"><span class="ref-num">[3]</span><span>MonarchE 5 年分析：iDFS <strong>83.6%（藥物）vs 76.0%（控制）</strong>，絕對獲益 7.6%；DRFS 絕對獲益 6.7%。<br><em>Harbeck N, et al. J Clin Oncol. 2023;41:34. (monarchE 5yr OS interim)</em></span></div>
+
+      <div class="ref-item"><span class="ref-num">[4]</span><span>MonarchE 7 年：OS HR <strong>0.842（95% CI 0.722–0.981）</strong>，P=0.027；7 年 OS 86.8% vs 85.0%（絕對差 1.8%）。<br><em>Johnston SRD, et al. Ann Oncol. 2026;37(2):155-165.</em></span></div>
+
+      <div class="ref-item"><span class="ref-num">[5]</span><span>N1 亞組分析：6 年 iDFS 絕對獲益 <strong>4.6%</strong>；N2 為 6.9%；N3 為 8.1%。OS 絕對獲益 N1: 1.4%, N2: 1.6%, N3: 2.7%。<br><em>Wong A, et al. Abstract PS1-08-08. Clin Cancer Res. 2026.</em></span></div>
+
+      <div class="ref-item"><span class="ref-num">[6]</span><span>PlanB 資料庫中符合 monarchE 收案標準的族群：5 年 IDFS <strong>約 82.5%（即 5yr 復發事件率約 17.5%）</strong>。<br><em>CADTH Clinical Review: Abemaciclib (Verzenio). NCBI Bookshelf NBK601722. 2023.</em></span></div>
+
+      <div class="ref-section-title">B · 各風險因素（文獻支持之估算）</div>
+
+      <div class="ref-item"><span class="ref-num">[7]</span><span><strong>基礎條件：ALN 1–3 + Ki-67 ≥ 20%（Cohort 2）</strong>：monarchE Cohort 2（N1 + Ki-67≥20%，腫瘤 &lt;5cm 且 &lt;Grade 3，n=517）控制組 5yr iDFS 約 83%，即 <strong>5 年 IDFS 事件率約 17%</strong>。此為本工具的基礎風險起點。<br><em>CADTH NBK601722; Johnston SRD, et al. Ann Oncol. 2025（Cohort 2 為中等風險族群，佔 ITT 9%，OS 資料尚未成熟）.</em></span></div>
+      <div class="ref-item"><span class="ref-num">[9]</span><span><strong>Grade 2</strong> <span class="ref-est">估算 +3%</span>：monarchE 亞組：Grade 2 ET 組 6yr IDFS 75.1%（事件率 24.9%），HR 0.731（0.622–0.859）；Grade 1 ET 77.6%（22.4%）。Grade 2 相較 Grade 1 復發風險偏高，但均低於 Grade 3（72.8%）。<br><em>Johnston SRD, et al. Ann Oncol. 2025 Fig.3; EBCTCG. Lancet. 2012;379:432-444.</em></span></div>
+
+      <div class="ref-item"><span class="ref-num">[10]</span><span><strong>淋巴血管侵犯 LVI</strong> <span class="ref-est">估算 +4%</span>：LVI 陽性與更高的局部區域復發及遠端轉移風險相關（HR 1.4–1.8）。大型系統回顧確認 LVI 為 HR+ 早期乳癌的獨立不良預後因子。<br><em>Denkert C, et al. Breast Cancer Res Treat. 2015.</em></span></div>
+
+      <div class="ref-item"><span class="ref-num">[11]</span><span><strong>周邊神經侵犯 PNI</strong> <span class="ref-est">估算 +3%</span>：PNI 與 7 年局部區域復發率增加相關（7.1% vs 4.7%，P=0.01）；HR 1.57（95% CI 1.2–2.07）；風險加成量與 LVI 相近。<br><em>Narayan P, et al. Sci Rep. 2021;11:12781.</em></span></div>
+
+      <div class="ref-item"><span class="ref-num">[12]</span><span><strong>年齡 &lt; 40 歲</strong> <span class="ref-est">估算 +3%</span>：年輕患者（&lt;40 歲）具有更積極的腫瘤生物學特性，多項研究顯示與更高的復發風險相關，EBCTCG 及各大指引均列為重要風險因素。<br><em>EBCTCG. Lancet. 2012. / Cardoso F, et al. Ann Oncol. 2019.</em></span></div>
+
+      <div class="ref-item"><span class="ref-num">[13]</span><span><strong>管腔 B 型（Luminal B）</strong> <span class="ref-est">估算 +3%</span>：Luminal B 型（高 Ki-67、低 PR、或 HER2 共表現）相較 Luminal A 具有更高的早期復發風險。<br><em>Cheang MCU, et al. J Clin Oncol. 2009;27:1160-1167.</em></span></div>
+
+      <div class="ref-item"><span class="ref-num">[14]</span><span><strong>未病理完全緩解（non-pCR）</strong> <span class="ref-est">估算 +5%</span>：新輔助治療後 non-pCR 的 HR+ 患者具有較高的後續復發風險，多項研究顯示 non-pCR 為獨立的不良預後因子。<br><em>Cortazar P, et al. Lancet. 2014;384:164-172.</em></span></div>
+
+      <div class="ref-item"><span class="ref-num">[15]</span><span><strong>循環腫瘤 DNA 陽性（ctDNA）</strong> <span class="ref-est">估算 +5%</span>：手術後 ctDNA 陽性可預測早期乳癌復發（中位距離復發時間數月至 2 年）；ctDNA+ 患者復發率顯著高於陰性者。<br><em>Garcia-Murillas I, et al. Sci Transl Med. 2015. / Radovich M, et al. Nat Commun. 2020.</em></span></div>
+
+      <div class="ref-item"><span class="ref-num">[16]</span><span><strong>未停經</strong> <span class="ref-est">估算 +2%</span>：monarchE 亞組：停經前 ET 6yr IDFS 75.9%（事件率 24.1%），HR 0.676（0.565–0.808）；停經後 72.7%（27.3%），HR 0.778。停經前患者絕對獲益更大（7.1% vs 4.9%）。<br><em>Johnston SRD, et al. Ann Oncol. 2025 Fig.3; Francis PA, et al. N Engl J Med. 2015;372:436-446.</em></span></div>
+
+      <div class="ref-item"><span class="ref-num">[17]</span><span><strong>基因檢測高風險</strong> <span class="ref-est">估算 +6%</span>：Oncotype DX RS≥26 或 MammaPrint High Risk 與更高的 5–10 年遠端復發風險相關（5yr 遠端復發率可達 20–30%）。<br><em>Sparano JA, et al. N Engl J Med. 2018;379:111. / Cardoso F, et al. N Engl J Med. 2016;375:717.</em></span></div>
+
+      <div class="ref-section-title">C · 模型說明</div>
+      <div style="font-size:0.71rem;color:#64748b;line-height:1.7;">
+        本工具以 MonarchE Cohort 2（N1 + Ki-67 ≥ 20%，腫瘤 &lt;5cm 且 &lt;Grade 3）控制組 5 年 IDFS 事件率約 17% 為基準，加上各文獻估算的風險加成值。<br><br>
+        ⚠️ <strong>重要限制：各因素的風險加成不能直接相加</strong>。原因如下：(1) 各因素之間有相關性（如 LVI 與高 Grade 常共存），直接疊加會高估風險；(2) 各研究來自不同族群，並非本族群的精確數據；(3) 目前沒有針對 HR+/HER2− N1 Ki-67≥20% 的正式驗證複合風險模型。本工具的數字為<strong>定性示意</strong>，反映風險「方向」而非精確計算。
+      </div>
+
+    </div>
+  </div>
+
+  <div class="disclaimer" style="margin-top:8px;">
+    ⚠️ <strong>重要聲明：</strong>本工具之風險估算為定性參考，並非精確個人預測。各特徵之風險加成值為依據文獻的估算，不同研究族群間存在差異，不應視為精確計算。實際復發風險受多種因素影響，請與醫師充分討論後共同決策。
+  </div>
+
+  <div class="qr-card">
+    <div id="qrb" style="flex-shrink:0;"></div>
+    <div>
+      <div class="qr-title">掃描帶回家慢慢看</div>
+      <div class="qr-sub">這份說明可以隨時在手機上查看，也可以分享給家人一起了解。</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  本資料依據 MonarchE（Johnston et al., Ann Oncol 2026；Harbeck et al., JCO 2023）及各文獻製作，供醫師與患者討論參考。<br>
+  風險估算為定性參考，非個人精確預測。實際治療決策請與醫師充分討論。版本日期：2026年3月
+</div>
+
+<script>
+const FACTORS = [
+  {id:'aln13', label:'ALN 1–3 顆 + Ki-67 ≥ 20%', sub:'Cohort 2 基礎條件', ref:'1,2,7', w:0, lv:'base', on:true, fixed:true},
+  // 腫瘤特徵
+  {id:'t2',    label:'腫瘤 T2（>2cm）',     sub:'最大徑 >2cm，<5cm', ref:'3c', w:3, lv:'mod',  on:false},
+  {id:'g2',    label:'Grade 2',              sub:'組織學分級 2 級',    ref:'10', w:3, lv:'mod',  on:false},
+  {id:'lumb',  label:'管腔 B 型',            sub:'Luminal B 分型',     ref:'13', w:3, lv:'mod',  on:false},
+  // 病理侵犯
+  {id:'lvi',   label:'淋巴血管侵犯 LVI',    sub:'病理陽性',           ref:'11', w:4, lv:'high', on:false},
+  {id:'pni',   label:'周邊神經侵犯 PNI',    sub:'病理陽性',           ref:'12', w:3, lv:'mod',  on:false},
+  // 患者背景
+  {id:'young', label:'年齡 < 40 歲',         sub:'生物學侵襲性較高',   ref:'13', w:3, lv:'mod',  on:false},
+  {id:'pre',   label:'未停經',               sub:'停經前患者',          ref:'16', w:2, lv:'mod',  on:false},
+  // 治療反應 / 分子檢測
+  {id:'npCR',  label:'未病理完全緩解',       sub:'新輔助後 non-pCR',   ref:'14', w:5, lv:'high', on:false},
+  {id:'ctDNA', label:'ctDNA 陽性',           sub:'循環腫瘤 DNA',       ref:'15', w:5, lv:'high', on:false},
+  {id:'gene',  label:'基因檢測高風險',        sub:'Oncotype/MammaPrint',ref:'17', w:6, lv:'high', on:false},
+];
+
+// Anchored to MonarchE: N1+high-risk features, control arm 5yr IDFS event rate ~20-24%
+const BASE5 = 17;
+// 5yr MonarchE ITT: 76.0% control, 83.6% drug (absolute 7.6%)
+const CTRL5 = 80; // N1 subgroup 6yr ET: 79.6%
+const DRUG5 = 84; // N1 subgroup 6yr Drug: 83.9%, HR 0.765
+
+function extra(){ return FACTORS.filter(f=>f.on&&!f.fixed).reduce((s,f)=>s+f.w,0); }
+function risk5(){ return Math.min(BASE5+extra(),58); }
+function level(r){ return r<15?'low':r<23?'mod':r<33?'high':'vhigh'; }
+
+const BADGE={low:['低度復發風險','rb-low'],mod:['中度復發風險','rb-mod'],high:['中高度復發風險','rb-high'],vhigh:['高度復發風險','rb-vhigh']};
+const RLCLS={low:'rl-low',mod:'rl-mod',high:'rl-high',vhigh:'rl-vhigh'};
+const FWCLS={base:'fw-base',mod:'fw-mod',high:'fw-high'};
+const FWLBL={base:'基礎條件',mod:'中度風險加成（估算）',high:'較高風險加成（估算）'};
+
+function render(){
+  const r=risk5(); const lv=level(r); const ex=extra();
+
+  // badge
+  const b=document.getElementById('rbadge');
+  b.textContent=BADGE[lv][0]; b.className='risk-badge '+BADGE[lv][1];
+
+  // meter
+  document.getElementById('mwrap').className='meter-wrap '+RLCLS[lv];
+  document.getElementById('pno').textContent=r;
+  document.getElementById('fillno').style.width=Math.min(r/55*100,100)+'%';
+
+  // two-column person grid
+  const recur=Math.min(r,58);
+  const benefit=Math.min(Math.round(4+ex*0.08),recur);
+  const survNo=100-recur;         // no-drug survivors
+  const survYes=survNo+benefit;   // drug survivors
+
+  function fillGrid(elId, survived, total, savedByDrug){
+    const el=document.getElementById(elId); if(!el) return;
+    el.innerHTML='';
+    // survived (no drug) = green, extra saved = pill, recurred = red
+    for(let i=0;i<total;i++){
+      const s=document.createElement('span');
+      s.style.cssText='font-size:0.78rem;line-height:1;';
+      if(savedByDrug && i>=survived && i<survived+savedByDrug){
+        s.textContent='💊'; // saved by drug (shown in drug column only)
+      } else if(i<survived){
+        s.textContent='🟢';
+      } else {
+        s.textContent='🔴';
+      }
+      el.appendChild(s);
+    }
+  }
+  fillGrid('ia-no',  survNo,  100, 0);
+  fillGrid('ia-yes', survNo,  100, benefit); // green + pills + red
+  const noEl=document.getElementById('ia-no-label');
+  const yesEl=document.getElementById('ia-yes-label');
+  if(noEl)  noEl.textContent=`${recur} 人復發`;
+  if(yesEl) yesEl.textContent=`${recur-benefit} 人復發（少了 ${benefit} 人）`;
+
+  // before/after: adjust slightly based on extra risk factors
+  const ctrl=Math.max(CTRL5-Math.round(ex*0.3),62);
+  const drug=Math.min(ctrl+(DRUG5-CTRL5)+Math.round(ex*0.1),94);
+  const gain=drug-ctrl;
+  document.getElementById('sno').textContent=ctrl;
+  document.getElementById('syes').textContent=drug;
+  document.getElementById('bgain').innerHTML=`N1 亞組每 100 位患者中，多了約 <strong style="color:#166534;">${gain} 位</strong>在 6 年後仍保持無疾病進展`;
+}
+
+function renderFactors(){
+  const g=document.getElementById('fg'); g.innerHTML='';
+  const GROUPS=[
+    {title:'腫瘤特徵',ids:['t2','g2','lumb']},
+    {title:'病理侵犯',ids:['lvi','pni']},
+    {title:'患者背景',ids:['young','pre']},
+    {title:'治療反應 / 分子檢測',ids:['npCR','ctDNA','gene']},
+  ];
+  // Base factor first, full-width
+  const base=FACTORS.find(f=>f.fixed);
+  if(base){
+    const d=document.createElement('div');
+    d.className='fi fixed on-mod';
+    d.style.cssText='grid-column:span 2;';
+    const chk='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px;"><polyline points="1.5,6 4.5,9 10.5,3"/></svg>';
+    d.innerHTML=`<div class="fcb" style="background:#f97316;border-color:#f97316;color:white;">${chk}</div><div style="min-width:0;"><div class="fl" style="color:#92400e;">${base.label}<span class="fref">[${base.ref}]</span></div><div class="fs" style="color:#b45309;">${base.sub}</div><div class="fw fw-base">基礎條件（直接數據）</div></div>`;
+    g.appendChild(d);
+  }
+  GROUPS.forEach(gr=>{
+    // Group header
+    const hdr=document.createElement('div');
+    hdr.style.cssText='grid-column:span 2;font-size:0.66rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;padding:6px 2px 2px;border-top:1px solid #f1f5f9;margin-top:2px;';
+    hdr.textContent=gr.title;
+    g.appendChild(hdr);
+    // Factors in this group
+    gr.ids.forEach(id=>{
+      const f=FACTORS.find(x=>x.id===id); if(!f) return;
+      const d=document.createElement('div');
+      const onCls=f.on?(f.lv==='high'?' on-high':' on-mod'):'';
+      d.className='fi'+onCls;
+      d.onclick=()=>{f.on=!f.on;renderFactors();render();};
+      const chk=f.on?'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.5" style="width:11px;height:11px;"><polyline points="1.5,6 4.5,9 10.5,3"/></svg>':'';
+      d.innerHTML=`<div class="fcb">${chk}</div><div style="min-width:0;"><div class="fl">${f.label}<span class="fref">[${f.ref}]</span></div><div class="fs">${f.sub}</div><div class="fw ${FWCLS[f.lv]}">${FWLBL[f.lv]}</div></div>`;
+      g.appendChild(d);
+    });
+  });
+}
+
+
+
+function toggleRef(){
+  const body=document.getElementById('ref-body');
+  const btn=document.getElementById('ref-toggle-btn');
+  const ch=document.getElementById('ref-ch');
+  const isOpen=body.classList.contains('open');
+  body.classList.toggle('open',!isOpen);
+  btn.classList.toggle('open',!isOpen);
+}
+
+renderFactors(); render();
+
+// QR
+(function(){
+  const url='https://onco-tools.github.io/hr_adjuvant/patient_risk.html';
+  function tryQR(){
+    if(typeof QRCode==='undefined'){setTimeout(tryQR,300);return;}
+    const c=document.getElementById('qrb');
+    if(c) new QRCode(c,{text:url,width:85,height:85,colorDark:'#0c2340',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  }
+  tryQR();
+})();
+</script>
+</body>
+</html>
